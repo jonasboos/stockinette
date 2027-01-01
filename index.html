@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>stockinette: knit any image, then pull the loose end</title>
+<meta name="description" content="Any picture, knitted in your browser, one stitch at a time. Grab the loose yarn and it really comes undone. One file, no dependencies.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="stockinette: knit any image, then pull the loose end">
+<meta property="og:description" content="Grab the loose yarn and it really comes undone, row by row. Hide a message underneath and send the link.">
+<meta property="og:url" content="https://jonasboos.github.io/stockinette/">
+<meta property="og:image" content="https://jonasboos.github.io/stockinette/media/social.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f1e8d8">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231d4e57'/%3E%3Cpath d='M16 25C7 20 6 12 8 6c5 2 8 9 8 19ZM16 25c9-5 10-13 8-19-5 2-8 9-8 19Z' fill='%23f4e6cb'/%3E%3C/svg%3E">
+<style>
+:root{--paper:#f1e8d8;--ink:#2b211a;--soft:#6a594b;--teal:#1d4e57;--red:#b32f33;--line:#d9cab2;--card:#faf5ea;color-scheme:light}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:hidden}
+h1,h2{font-family:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;font-weight:600;line-height:1.08;letter-spacing:-.015em;margin:0;text-wrap:balance}
+h1{font-size:clamp(2.6rem,5.6vw,4.6rem)}
+h2{font-size:clamp(1.8rem,3.4vw,2.6rem)}
+p{margin:0;text-wrap:pretty}
+a{color:var(--teal);text-underline-offset:.18em}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+header.wrap{display:flex;justify-content:space-between;align-items:center;padding-top:22px;padding-bottom:22px}
+header strong{font:600 1.25rem "Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif}
+.btn{appearance:none;display:inline-flex;align-items:center;gap:.5em;min-height:46px;padding:0 1.25em;border:0;border-radius:10px;background:var(--teal);color:#fff;font:600 1rem/1 system-ui,-apple-system,"Segoe UI",sans-serif;text-decoration:none;cursor:pointer;outline:1.5px dashed #ffffff70;outline-offset:-6px}
+.btn:hover{background:#163d44}
+.btn.plain{background:var(--card);color:var(--ink);outline-color:#2b211a38;box-shadow:0 0 0 1px var(--line)}
+.btn.plain:hover{background:#fff}
+.btn:focus-visible,input:focus-visible,label:has(:focus-visible){outline:3px solid var(--red);outline-offset:2px}
+.btn[disabled]{opacity:.55;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:12px}
+.wrap.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:64px;align-items:center;padding-top:62px;padding-bottom:110px}
+.hero p{font-size:1.18rem;color:var(--soft);margin:22px 0 28px;max-width:30em}
+.piece{position:relative;padding-right:34px}
+.hint{position:absolute;right:12px;top:-50px;padding-right:50px;line-height:1;color:var(--red);font:italic 600 1.15rem "Iowan Old Style",Palatino,Georgia,serif;transition:opacity .4s;pointer-events:none}
+.hint svg{position:absolute;right:0;top:4px}
+.pulled .hint{opacity:0}
+.under{padding:1.2em;text-align:center}
+.under b{display:block;font:600 clamp(1.6rem,3.4vw,2.7rem)/1.15 "Iowan Old Style",Palatino,Georgia,serif;overflow-wrap:anywhere}
+.under span{display:block;margin-top:.8em;color:var(--soft)}
+.zig{height:22px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='22'%3E%3Cpath d='M-4 20 16 5l20 15' fill='none' stroke='%23b32f33' stroke-width='5'/%3E%3C/svg%3E") repeat-x center}
+.studio{background:var(--card);padding:84px 0 96px}
+.studio .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:64px;align-items:start}
+.studio h2+p{color:var(--soft);margin:14px 0 26px}
+.tabs{display:flex;gap:4px;padding:4px;background:var(--paper);border-radius:12px;margin-bottom:20px}
+.tabs label{flex:1;text-align:center;border-radius:9px;padding:.62em .4em;font-weight:600;font-size:.95rem;cursor:pointer;color:var(--soft)}
+.tabs input{position:absolute;opacity:0;pointer-events:none}
+.tabs label:has(:checked){background:#fff;color:var(--ink);box-shadow:0 1px 3px #2b211a2e}
+.field{display:block;margin-bottom:18px}
+.field>span{display:flex;justify-content:space-between;font-weight:600;font-size:.95rem;margin-bottom:6px}
+.field small{font-weight:400;color:var(--soft)}
+input[type=text]{width:100%;height:48px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:#fff;color:inherit;font:inherit}
+input[type=range]{width:100%;accent-color:var(--teal);height:28px;margin:0}
+.drop{display:grid;place-items:center;text-align:center;min-height:132px;padding:18px;border:2px dashed #c3af92;border-radius:12px;background:#fff;cursor:pointer;color:var(--soft)}
+.drop b{color:var(--ink)}
+.drop.over{border-color:var(--teal);background:#eef4f3}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.yarns{display:flex;flex-wrap:wrap;gap:10px}
+.yarns label{width:40px;height:40px;border-radius:50%;cursor:pointer;position:relative;background:linear-gradient(135deg,var(--a) 50%,var(--b) 50%);box-shadow:0 0 0 1px #2b211a30}
+.yarns label:has(:checked){box-shadow:0 0 0 3px var(--card),0 0 0 6px var(--ink)}
+.yarns input{position:absolute;opacity:0}
+[hidden]{display:none!important}
+knit-img:not(:defined){visibility:hidden}
+.out{position:sticky;top:34px;padding-right:30px}
+.out .row{margin-top:30px}
+.status{min-height:1.6em;margin-top:14px;color:var(--soft);font-size:.95rem}
+.use{padding:88px 0 40px}
+.use h2+p{color:var(--soft);margin:14px 0 30px;max-width:42em}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr));gap:30px}
+.cards h3{font-size:1.06rem;margin:0 0 10px}
+pre{margin:0;padding:18px 20px;border-radius:12px;background:#221a14;color:#f6ecdc;font:.86rem/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-x:auto;tab-size:2}
+pre i{font-style:normal;color:#f0b455}
+pre em{font-style:normal;color:#8fc7c3}
+footer{padding:44px 0 190px;color:var(--soft)}
+.gift{min-height:100vh;display:grid;align-content:center;justify-items:center;gap:22px;text-align:center;padding:34px 28px 150px}
+.gift .piece{width:min(620px,86vw,92vh);margin-top:46px;padding:0}
+.gift .hint{right:-22px}
+.gift p{color:var(--soft);font-size:1.12rem}
+@media (max-width:900px){
+  .wrap.hero,.studio .wrap{grid-template-columns:minmax(0,1fr);gap:72px}
+  .wrap.hero{padding-top:12px;padding-bottom:96px}
+  .out{position:static}
+}
+</style>
+</head>
+<body>
+
+<main id="gift" class="gift" hidden>
+  <h1>Somebody knitted this for you</h1>
+  <p id="gift-line">Grab the loose yarn in the corner and pull.</p>
+  <div class="piece">
+    <div class="hint" aria-hidden="true">pull me<svg width="46" height="42" viewBox="0 0 46 42" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7C20 3 30 12 29 36M21 28l8 9 8-10"/></svg></div>
+    <knit-img id="gift-piece"><div class="under"><b id="gift-under"></b></div></knit-img>
+  </div>
+  <div class="row"><button class="btn plain" data-pull="gift-piece">Pull it for me</button><a class="btn" href="./#make" id="gift-back">Knit one back</a></div>
+</main>
+
+<div id="home">
+<script>document.getElementById("home").hidden = /[#&](say|gh)=/.test(location.hash)</script>
+<header class="wrap"><strong>stockinette</strong><a class="btn plain" href="https://github.com/jonasboos/stockinette">View on GitHub</a></header>
+
+<main>
+<section class="wrap hero">
+  <div>
+    <h1>Go on, pull the loose end</h1>
+    <p>Any picture, knitted in your browser, one stitch at a time. Grab the yarn in the corner and it really comes undone, row by row.</p>
+    <div class="row"><a class="btn" href="#make">Knit your own</a><button class="btn plain" data-pull="cat">Pull it for me</button></div>
+  </div>
+  <div class="piece">
+    <div class="hint" aria-hidden="true">pull me<svg width="46" height="42" viewBox="0 0 46 42" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7C20 3 30 12 29 36M21 28l8 9 8-10"/></svg></div>
+    <knit-img id="cat" src="cat.svg" alt="A ginger cat with a ball of yarn" stitches="72" colors="9">
+      <div class="under"><b>Oh no. The cat.</b><span>Click the yarn or press the button to knit it again.</span></div>
+    </knit-img>
+  </div>
+</section>
+
+<div class="zig"></div>
+<section class="studio" id="make">
+  <div class="wrap">
+    <form id="form">
+      <h2>Knit something, hide something</h2>
+      <p>Whatever you write underneath stays covered until someone pulls the thread. Send them the link.</p>
+      <div class="tabs" role="radiogroup" aria-label="What to knit">
+        <label><input type="radio" name="kind" value="say" checked>Words</label>
+        <label><input type="radio" name="kind" value="gh">GitHub face</label>
+        <label><input type="radio" name="kind" value="image">A picture</label>
+      </div>
+
+      <div data-kind="say">
+        <label class="field"><span>Words on the front</span><input type="text" id="say" maxlength="60" value="Pull me" autocomplete="off"></label>
+        <div class="field"><span>Yarn</span><div class="yarns" id="yarns" role="radiogroup" aria-label="Yarn colours"></div></div>
+      </div>
+      <div data-kind="gh" hidden>
+        <label class="field"><span>GitHub username <small>loads the public picture from GitHub</small></span><input type="text" id="gh" maxlength="39" placeholder="octocat" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+      </div>
+      <div data-kind="image" hidden>
+        <label class="field drop" id="drop"><input type="file" id="file" accept="image/*"><div><b>Choose a picture</b><br>or drop or paste one. It never leaves this page.</div></label>
+      </div>
+      <div data-kind="gh image" hidden>
+        <label class="field"><span>Stitches across <small id="stitches-n">84</small></span><input type="range" id="stitches" min="30" max="160" value="84"></label>
+        <label class="field"><span>Balls of yarn <small id="colors-n">8</small></span><input type="range" id="colors" min="2" max="16" value="8"></label>
+      </div>
+      <label class="field"><span>Hidden underneath <small>optional</small></span><input type="text" id="under" maxlength="140" placeholder="Dinner is on me" autocomplete="off"></label>
+    </form>
+
+    <div class="out">
+      <knit-img id="mine" text="Pull me"><div class="under"><b id="mine-under"></b></div></knit-img>
+      <div class="row">
+        <button class="btn" id="copy">Copy link</button>
+        <button class="btn plain" id="video">Save video</button>
+        <button class="btn plain" id="png">Save PNG</button>
+        <button class="btn plain" id="chart">Knitting chart</button>
+      </div>
+      <p class="status" id="status" role="status"></p>
+    </div>
+  </div>
+</section>
+<div class="zig"></div>
+
+<section class="use">
+  <div class="wrap">
+    <h2>Put it on your own page</h2>
+    <p>It is one JavaScript file with no dependencies and no build step. Any element you put inside the tag is revealed when the last stitch comes off.</p>
+    <div class="cards">
+      <div><h3>Knit a picture</h3><pre tabindex="0">&lt;<i>script</i> <em>type</em>="module" <em>src</em>="https://cdn.jsdelivr.net/gh/jonasboos/stockinette@1/stockinette.js"&gt;&lt;/<i>script</i>&gt;
+
+&lt;<i>knit-img</i> <em>src</em>="cat.png" <em>alt</em>="My cat"&gt;&lt;/<i>knit-img</i>&gt;</pre></div>
+      <div><h3>Cover something up</h3><pre tabindex="0">&lt;<i>knit-img</i> <em>text</em>="Spoiler"&gt;
+  The butler did it.
+&lt;/<i>knit-img</i>&gt;</pre></div>
+      <div><h3>Know when it is open</h3><pre tabindex="0">const knit = document.querySelector('knit-img');
+
+knit.addEventListener('unravelled', () =&gt; {
+  confetti();
+});</pre></div>
+    </div>
+  </div>
+</section>
+</main>
+<footer><div class="wrap">MIT licence. Your pictures and messages stay in your browser. The code is on <a href="https://github.com/jonasboos/stockinette">GitHub</a>.</div></footer>
+</div>
+
+<script type="module">
+import { clip } from './stockinette.js';
+
+const $ = (id) => document.getElementById(id);
+const YARNS = {
+  red: ['#9c2f2f', '#f5ecd9', '#e3b04b'], teal: ['#1d4e57', '#f4e6cb', '#d9603b'], navy: ['#22355c', '#f0e9dc', '#d4515c'],
+  forest: ['#2f5a3c', '#f3ead3', '#c9473f'], rose: ['#d98a94', '#fbf3e6', '#8c2f45'], oat: ['#dccdb0', '#3c2f27', '#b8483b'], night: ['#26232b', '#efe6d4', '#9a86c9'],
+};
+const face = (name) => `https://avatars.githubusercontent.com/${encodeURIComponent(name)}?s=400`;
+const isName = (name) => /^[a-z\d](?:[a-z\d-]{0,38})$/i.test(name);
+
+function dress(el, from) {
+  for (const name of ['text', 'src', 'palette', 'stitches', 'colors', 'alt']) {
+    if (from[name] === undefined) el.removeAttribute(name);
+    else el.setAttribute(name, from[name]);
+  }
+}
+const recipe = (p) => p.gh
+  ? { src: face(p.gh), alt: `${p.gh}, knitted`, stitches: p.n || 84, colors: p.k || 8 }
+  : { text: p.say, palette: (Object.hasOwn(YARNS, p.yarn) ? YARNS[p.yarn] : YARNS.red).join() };
+
+for (const el of document.querySelectorAll('knit-img')) {
+  el.addEventListener('unravel', (e) => el.parentElement.classList.toggle('pulled', e.detail.progress > 0));
+}
+for (const b of document.querySelectorAll('[data-pull]')) {
+  const el = $(b.dataset.pull), label = b.textContent;
+  b.addEventListener('click', () => el.toggle());
+  el.addEventListener('unravelled', () => { b.textContent = 'Knit it again'; });
+  el.addEventListener('knitted', () => { b.textContent = label; });
+}
+
+// ---- opened from somebody's link
+
+function open() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  const p = Object.fromEntries(q);
+  const gift = Boolean(p.say || (p.gh && isName(p.gh))), back = $('home').hidden;
+  $('gift').hidden = !gift;
+  $('home').hidden = gift;
+  if (!gift) {
+    if (back && location.hash === '#make') $('make').scrollIntoView();
+    return;
+  }
+  dress($('gift-piece'), recipe({ ...p, say: (p.say || '').slice(0, 60) }));
+  $('gift-under').textContent = (p.under || 'You pulled it all the way.').slice(0, 140);
+  $('gift-line').textContent = p.under ? 'Grab the loose yarn in the corner and pull. There is something underneath.' : 'Grab the loose yarn in the corner and pull.';
+  scrollTo(0, 0);
+}
+addEventListener('hashchange', open);
+// The message must stay reachable even if GitHub does not answer.
+$('gift-piece').addEventListener('error', () => dress($('gift-piece'), recipe({ say: 'Pull me' })));
+open();
+
+// ---- the studio
+
+let picture = null;
+$('yarns').innerHTML = Object.entries(YARNS).map(([name, [a, b]], i) => `<label style="--a:${a};--b:${b}"><input type="radio" name="yarn" value="${name}" aria-label="${name}"${i ? '' : ' checked'}></label>`).join('');
+const mine = $('mine');
+const state = () => {
+  const f = new FormData($('form'));
+  return { kind: f.get('kind'), yarn: f.get('yarn'), say: $('say').value.trim(), gh: $('gh').value.trim().replace(/^@/, ''), under: $('under').value.trim(), n: $('stitches').value, k: $('colors').value };
+};
+const tell = (text) => { $('status').textContent = text; };
+
+function update() {
+  const s = state();
+  for (const el of document.querySelectorAll('[data-kind]')) el.hidden = !el.dataset.kind.split(' ').includes(s.kind);
+  $('stitches-n').textContent = s.n;
+  $('colors-n').textContent = s.k;
+  $('mine-under').textContent = s.under || 'Nothing hidden here yet';
+  $('copy').disabled = s.kind === 'image';
+  tell(s.kind === 'image' ? 'Pictures from your device have no link, because they are never uploaded. Save the video instead.' : '');
+  if (s.kind === 'gh' && s.gh && !isName(s.gh)) {
+    tell('That does not look like a GitHub username.');
+    $('copy').disabled = true;
+  }
+  if (s.kind === 'say') dress(mine, recipe({ say: s.say || ' ', yarn: s.yarn }));
+  else if (s.kind === 'gh') dress(mine, recipe({ gh: isName(s.gh) ? s.gh : 'octocat', n: s.n, k: s.k }));
+  else dress(mine, { src: picture || 'cat.svg', alt: 'Your picture, knitted', stitches: s.n, colors: s.k });
+}
+let soon;
+$('form').addEventListener('input', (e) => { if (e.target.id === 'file') return; clearTimeout(soon); soon = setTimeout(update, 220); });
+$('form').addEventListener('submit', (e) => e.preventDefault());
+mine.addEventListener('error', () => tell(state().kind === 'gh' ? 'GitHub has no picture for that name, or it could not be loaded.' : 'This file could not be read as a picture.'));
+
+function take(file) {
+  if (!file?.type.startsWith('image/')) return tell('That is not a picture.');
+  if (picture) URL.revokeObjectURL(picture);
+  picture = URL.createObjectURL(file);
+  document.querySelector('[name=kind][value=image]').checked = true;
+  update();
+}
+$('file').addEventListener('change', (e) => e.target.files[0] && take(e.target.files[0]));
+addEventListener('paste', (e) => {
+  const f = e.clipboardData.files[0];
+  // Spreadsheets put a picture next to the text. In a text field the text is meant.
+  const typing = e.target.matches?.('input[type=text]') && e.clipboardData.types.includes('text/plain');
+  if (f && !typing) take(f);
+});
+const hasFile = (e) => e.dataTransfer?.types.includes('Files');
+addEventListener('dragover', (e) => { if (!hasFile(e)) return; e.preventDefault(); $('drop').classList.add('over'); });
+addEventListener('dragleave', () => $('drop').classList.remove('over'));
+addEventListener('drop', (e) => { if (!hasFile(e)) return; e.preventDefault(); $('drop').classList.remove('over'); if (e.dataTransfer.files[0]) take(e.dataTransfer.files[0]); });
+
+const save = (blob, name) => {
+  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: name });
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+};
+$('copy').addEventListener('click', async () => {
+  const s = state();
+  const q = new URLSearchParams(s.kind === 'gh' ? { gh: isName(s.gh) ? s.gh : 'octocat', n: s.n, k: s.k } : { say: s.say || 'Pull me', yarn: s.yarn });
+  if (s.under) q.set('under', s.under);
+  const link = `${location.origin}${location.pathname}#${q}`;
+  try {
+    await navigator.clipboard.writeText(link);
+    tell('Link copied. The message is inside the link itself, no server involved.');
+  } catch { tell(link); }
+});
+const empty = () => !mine.grid && (tell('There is nothing knitted to save yet.'), true);
+$('png').addEventListener('click', async () => empty() || save(await mine.png(18), 'stockinette.png'));
+$('chart').addEventListener('click', () => empty() || save(new Blob([mine.chart()], { type: 'image/svg+xml' }), 'knitting-chart.svg'));
+$('video').addEventListener('click', async (e) => {
+  if (empty()) return;
+  const button = e.target;
+  button.disabled = true;
+  try {
+    const blob = await clip(mine.grid, { under: state().under, onprogress: (p) => tell(`Recording, ${Math.round(p * 100)}% unravelled. Keep this tab in front.`) });
+    save(blob, `stockinette.${blob.type.includes('mp4') ? 'mp4' : 'webm'}`);
+    tell('Video saved.');
+  } catch (error) { tell(error.message); }
+  button.disabled = false;
+});
+update();
+</script>
+</body>
+</html>
