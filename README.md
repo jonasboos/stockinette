@@ -4,7 +4,7 @@
 
 <p align="center"><a href="https://jonasboos.github.io/stockinette/"><img src="media/unravel.webp" width="900" alt="A knitted ginger cat. A cursor grabs the loose yarn in the corner and pulls, the rows come undone one by one and pile up as curly yarn, and the words 'Oh no. The cat.' appear underneath. Then it knits itself back together."></a></p>
 
-<p align="center"><a href="https://jonasboos.github.io/stockinette/"><b>Pull it yourself</b></a> · works on phones · nothing is uploaded</p>
+<p align="center"><a href="https://jonasboos.github.io/stockinette/"><b>Pull it yourself</b></a> · mouse, touch and keyboard · nothing is uploaded</p>
 
 Every stitch is drawn, and every stitch comes off in the order a real one would: last row first, back and forth. The yarn keeps the colours of the stitches it came from, falls in a heap, and gets knitted back in when you let go.
 
