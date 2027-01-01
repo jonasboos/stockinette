@@ -1471,7 +1471,7 @@ const layer = {
 const STYLE = `
 :host{display:block;position:relative;user-select:none;-webkit-user-select:none}
 :host([hidden]){display:none}
-.under{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;visibility:hidden}
+.under{position:absolute;inset:0;border-radius:3px;display:grid;place-items:center;overflow:hidden;visibility:hidden}
 .under.on{visibility:visible}
 .under.open{user-select:text;-webkit-user-select:text}
 .shade{position:absolute;inset:0;border-radius:3px;box-shadow:0 .5em 1.6em rgba(44,24,10,.3),0 .1em .3em rgba(44,24,10,.28);pointer-events:none}
@@ -1594,6 +1594,8 @@ export class KnitImg extends Base {
     this.button.hidden = false;
     this.shade.hidden = false;
     this.shade.style.top = '';
+    // Stitches have fine gaps. Without yarn colour behind them, hidden content shows through.
+    this.shade.style.background = grid.palette[0];
     this.under.classList.add('on');
     this.reveal(false);
     this.label();

@@ -1,6 +1,6 @@
 {
   "name": "stockinette",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Knit any image in the browser, then pull the loose end and watch it unravel. One file, no dependencies.",
   "keywords": ["web-component", "canvas", "knitting", "yarn", "physics", "creative-coding", "custom-element", "spoiler"],
   "homepage": "https://jonasboos.github.io/stockinette/",
