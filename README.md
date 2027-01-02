@@ -47,7 +47,7 @@ knit.addEventListener('unravelled', () => console.log('all gone'));
 
 | Attribute | Default | |
 | --- | --- | --- |
-| `src` | | Picture to knit. Other sites must allow it with CORS, otherwise the plain picture is shown. |
+| `src` | | Picture to knit. Other sites must allow it with CORS, otherwise the plain picture is shown, with anything you put inside the tag below it (from 1.0.1). |
 | `text` | | Words to knit instead, framed with pattern bands. |
 | `alt` | | Description for screen readers. |
 | `stitches` | `72` | Stitches across a picture, 12 to 240. Words set their own width. |

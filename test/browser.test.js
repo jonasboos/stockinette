@@ -35,15 +35,34 @@ const green = async (base64) => {
   return n;
 };
 
-let server, browser;
+// A strict policy forbids <style> elements, also inside a shadow root.
+const STRICT = `<!doctype html>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'">
+<link rel="icon" href="/cat.svg">
+<script type="module" src="/stockinette.js"></script>
+<knit-img text="Boo"><a href="#found">The butler did it.</a></knit-img>`;
+
+// One picture is missing, the other comes from a site that does not allow CORS.
+const lost = (other) => `<!doctype html>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<script type="module" src="/stockinette.js"></script>
+<knit-img id="gone" src="/gone.png" alt="Gone" style="width:300px"><a href="#a">The butler did it.</a></knit-img>
+<knit-img id="foreign" src="${other}cat.svg" alt="A cat" style="width:300px"><a href="#b">The gardener did it.</a></knit-img>
+<knit-img id="bare" src="${other}cat.svg" alt="A cat" style="width:300px"></knit-img>`;
+
+let server, other, browser;
 before(async () => {
   if (why) return;
-  server = await serve(undefined, { '/fixture.html': FIXTURE, '/covered.html': COVERED });
+  other = await serve();
+  server = await serve(undefined, { '/fixture.html': FIXTURE, '/covered.html': COVERED, '/strict.html': STRICT, '/lost.html': lost(other.url) });
   browser = await launch();
 });
 after(async () => {
   await browser?.close();
   await server?.close();
+  await other?.close();
 });
 
 /** Open a path and wait until the piece matching `selector` has been knitted. */
@@ -94,6 +113,42 @@ test('covered content does not show through the fabric', options, async () => {
   await page.waitFor(() => [...document.querySelectorAll('knit-img')].every((el) => el.open));
   assert.ok((await look()) > 10000, 'and everything once it is open');
   assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
+test('content stays covered under a strict Content Security Policy', options, async () => {
+  const page = await visit('strict.html', 'knit-img');
+  const seen = await page.evaluate(state);
+  assert.deepEqual([seen.open, seen.inert, seen.reachable], [false, true, false]);
+  // Without the style sheet the content would sit beside the fabric instead of under it.
+  assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('knit-img').shadowRoot.querySelector('.under')).position), 'absolute');
+  await page.evaluate(() => document.querySelector('knit-img').pull(1));
+  await page.waitFor(() => document.querySelector('knit-img').open);
+  assert.equal((await page.evaluate(state)).reachable, true);
+  assert.deepEqual(page.errors, []);
+  await page.close();
+});
+
+test('content is shown below a picture that cannot be knitted, and covered again by one that can', options, async () => {
+  const page = await browser.page();
+  await page.goto(server.url + 'lost.html');
+  await page.waitFor(() => [...document.querySelectorAll('knit-img')].every((el) => el.shadowRoot?.querySelector('img')?.complete));
+  const look = () => [...document.querySelectorAll('knit-img')].map((el) => {
+    const link = el.querySelector('a'), picture = el.shadowRoot.querySelector('img');
+    if (!link) return { extra: el.getBoundingClientRect().height - picture.getBoundingClientRect().height };
+    link.scrollIntoView();
+    const box = link.getBoundingClientRect();
+    return {
+      reachable: document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2) === link,
+      below: !picture || box.top >= picture.getBoundingClientRect().bottom,
+    };
+  });
+  const shown = { reachable: true, below: true };
+  assert.deepEqual(await page.evaluate(look), [shown, shown, { extra: 0 }]);
+
+  await page.evaluate(() => { document.getElementById('gone').setAttribute('src', '/cat.svg'); });
+  await page.waitFor(() => document.getElementById('gone').piece);
+  assert.deepEqual((await page.evaluate(look))[0], { reachable: false, below: true });
   await page.close();
 });
 
