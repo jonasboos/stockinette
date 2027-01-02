@@ -18,7 +18,7 @@ One ES module, no dependencies, defines `<knit-img>`.
 
 - The element fills the width of its container. Set a width on it or its parent, and leave about 30 px free on the right, because the loose yarn hangs there.
 - Use `src` for a picture or `text` for words, not both. `palette` only applies to `text` and needs exactly three colours. `stitches` and `colors` are for `src`: the width of a `text` piece follows from the words.
-- Pictures from another origin need CORS headers. Without them the plain picture is shown and an `error` event fires.
+- Pictures from another origin need CORS headers. Without them the plain picture is shown and an `error` event fires. Covered content then appears below the picture (from 1.0.1).
 - Strong shapes and few colours knit best. For a photo, raise `stitches` to 100 to 140 and `colors` to 10 to 14.
 - Always set `alt` for pictures.
 - Keep the `:not(:defined)` style, otherwise covered content flashes up before the script has loaded.

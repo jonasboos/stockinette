@@ -1474,6 +1474,7 @@ const STYLE = `
 .under{position:absolute;inset:0;border-radius:3px;display:grid;place-items:center;overflow:hidden;visibility:hidden}
 .under.on{visibility:visible}
 .under.open{user-select:text;-webkit-user-select:text}
+.under.plain{position:static}
 .shade{position:absolute;inset:0;border-radius:3px;box-shadow:0 .5em 1.6em rgba(44,24,10,.3),0 .1em .3em rgba(44,24,10,.28);pointer-events:none}
 canvas{position:absolute;display:block;pointer-events:none}
 canvas[hidden]{display:none}
@@ -1496,12 +1497,28 @@ export class KnitImg extends Base {
   constructor() {
     super();
     const root = this.attachShadow({ mode: 'open' });
-    root.innerHTML = `<style>${STYLE}</style><div class="under" inert><slot></slot></div><div class="shade" hidden></div><canvas role="img"></canvas><button type="button" hidden></button>`;
+    root.innerHTML = `<div class="under" inert><slot></slot></div><div class="shade" hidden></div><canvas role="img"></canvas><button type="button" hidden></button>`;
+    this.dress();
     [this.under, this.shade, this.canvas, this.button] = ['.under', '.shade', 'canvas', 'button'].map((q) => root.querySelector(q));
     this.ctx = this.canvas.getContext('2d');
     this.button.addEventListener('click', () => this.toggle());
     this.addEventListener('pointerdown', () => { if (!calm()) { this.piece?.nudge(3); layer.wake(); } });
   }
+
+  /** A constructed style sheet also works where a Content Security Policy forbids <style>. */
+  dress() {
+    const root = this.shadowRoot, Sheet = (this.ownerDocument.defaultView ?? globalThis).CSSStyleSheet;
+    if (root.adoptedStyleSheets && Sheet?.prototype.replaceSync) {
+      const sheet = new Sheet();
+      sheet.replaceSync(STYLE);
+      root.adoptedStyleSheets = [sheet];
+    } else if (!root.querySelector('style')) {
+      root.prepend(Object.assign(this.ownerDocument.createElement('style'), { textContent: STYLE }));
+    }
+  }
+
+  // A constructed sheet does not move along to another document.
+  adoptedCallback() { this.dress(); }
 
   connectedCallback() {
     this.sizes = new ResizeObserver(() => this.fit());
@@ -1574,9 +1591,11 @@ export class KnitImg extends Base {
       this.plain = new Image();
       this.plain.src = src;
       this.plain.alt = this.getAttribute('alt') || '';
-      this.shadowRoot.append(this.plain);
+      // Whatever was to be covered goes below it: without stitches to pull, it must not stay hidden.
+      this.shadowRoot.insertBefore(this.plain, this.under);
       this.style.aspectRatio = '';
-      this.under.classList.remove('on');
+      this.under.inert = false;
+      this.under.classList.add('on', 'open', 'plain');
       this.canvas.hidden = this.shade.hidden = this.button.hidden = true;
       this.dispatchEvent(new CustomEvent('error', { detail: error }));
     }
@@ -1596,6 +1615,7 @@ export class KnitImg extends Base {
     this.shade.style.top = '';
     // Stitches have fine gaps. Without yarn colour behind them, hidden content shows through.
     this.shade.style.background = grid.palette[0];
+    this.under.classList.remove('plain');
     this.under.classList.add('on');
     this.reveal(false);
     this.label();
